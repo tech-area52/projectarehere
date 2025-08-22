@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 import { Progress } from "@/components/ui/progress";
@@ -90,6 +90,7 @@ export default function StudyGeniusApp() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const router = useRouter();
   const [motivationalQuote, setMotivationalQuote] = useState({ quote: "", author: "" });
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     // This check is to prevent hydration errors with `Math.random`
@@ -364,6 +365,11 @@ export default function StudyGeniusApp() {
     return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
+  const filteredNotes = notes.filter(note => 
+    note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    note.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    note.subject.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <>
@@ -443,13 +449,22 @@ export default function StudyGeniusApp() {
               <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300 h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><FileText /> My Notes</CardTitle>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                      placeholder="Search notes..." 
+                      className="pl-10"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
                 </CardHeader>
-                <CardContent className="space-y-4 max-h-[75vh] overflow-y-auto">
+                <CardContent className="space-y-4 max-h-[70vh] overflow-y-auto">
                     {isLoadingNotes ? (
                       <div className="flex items-center justify-center h-full">
                         <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
                       </div>
-                    ) : notes.length > 0 ? notes.map(note => (
+                    ) : filteredNotes.length > 0 ? filteredNotes.map(note => (
                         <div key={note.id} onClick={() => router.push(`/notes/${note.id}`)} className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3 cursor-pointer hover:bg-muted/80 transition-colors">
                             <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
                             <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
@@ -469,7 +484,11 @@ export default function StudyGeniusApp() {
                                 <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
                             </div>
                         </div>
-                    )) : <p className="text-center text-muted-foreground py-8">No notes yet. Add one!</p>}
+                    )) : (
+                      <p className="text-center text-muted-foreground py-8">
+                        {searchQuery ? `No notes found for "${searchQuery}".` : "No notes yet. Add one!"}
+                      </p>
+                    )}
                 </CardContent>
               </Card>
             </div>
@@ -577,3 +596,5 @@ export default function StudyGeniusApp() {
     </>
   );
 }
+
+    
