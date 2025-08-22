@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import type { GenerateQuizFromNoteOutput } from '@/ai/flows/generate-quiz-from-note';
 import { generateQuizFromNote } from '@/ai/flows/generate-quiz-from-note';
 import { extractTextFromPdf } from '@/ai/flows/extract-text-from-pdf';
-import { simplifyNote } from '@/ai/flows/simplify-note';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -93,8 +92,11 @@ export default function StudyGeniusApp() {
   const [motivationalQuote, setMotivationalQuote] = useState({ quote: "", author: "" });
 
   useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
-    setMotivationalQuote(motivationalQuotes[randomIndex]);
+    // This check is to prevent hydration errors with `Math.random`
+    if (typeof window !== 'undefined') {
+        const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+        setMotivationalQuote(motivationalQuotes[randomIndex]);
+    }
   }, []);
 
   const clearTimer = () => {
@@ -250,22 +252,8 @@ export default function StudyGeniusApp() {
     }
   };
 
-  const handleSimplifyNote = async (noteToSimplify: Note) => {
-    setSimplifyingNoteId(noteToSimplify.id);
-    try {
-      const { simplifiedContent } = await simplifyNote({ noteContent: noteToSimplify.content });
-      const updatedNotes = notes.map(note => 
-        note.id === noteToSimplify.id ? { ...note, content: simplifiedContent } : note
-      );
-      setNotes(updatedNotes);
-      localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
-      toast({ title: "Note Simplified", description: "The note has been updated with a simpler version." });
-    } catch (error) {
-      console.error("Simplification failed:", error);
-      toast({ variant: "destructive", title: "AI Error", description: "Could not simplify the note." });
-    } finally {
-      setSimplifyingNoteId(null);
-    }
+  const handleSimplifyNote = (noteToSimplify: Note) => {
+    router.push(`/notes/${noteToSimplify.id}/simplify`);
   };
 
   const finishQuiz = () => {
@@ -366,7 +354,7 @@ export default function StudyGeniusApp() {
     } else if (newSubject.trim() === "") {
         toast({ variant: "destructive", title: "Error", description: "Subject name cannot be empty." });
     } else {
-        toast({ variant: "destructive", title: "Error", description: "This subject already exists." });
+        toast({ variant: "destructive", title: "Error", "description": "This subject already exists." });
     }
   };
 
@@ -589,7 +577,3 @@ export default function StudyGeniusApp() {
     </>
   );
 }
-
-    
-
-    
