@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search, BookOpen } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search, BookOpen, Save } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 import { Progress } from "@/components/ui/progress";
@@ -402,6 +402,29 @@ export default function ExamPrepApp() {
     }
   };
 
+  const handleSaveResearchAsNote = () => {
+    if (!researchResult || !researchQuery) return;
+  
+    const newNote: Note = {
+      id: Date.now(),
+      title: `Research: ${researchQuery}`,
+      subject: "Research",
+      content: researchResult,
+      faculty: "AI Assistant",
+    };
+  
+    try {
+      const updatedNotes = [newNote, ...notes];
+      setNotes(updatedNotes);
+      localStorage.setItem('examPrepNotes', JSON.stringify(updatedNotes));
+      toast({ title: "Success", description: "Research saved as a note!" });
+      setActiveTab("notes");
+    } catch (error) {
+      console.error("Failed to save research as note:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to save research." });
+    }
+  };
+
   return (
     <>
       <header className="text-center py-5 text-white mb-6 relative">
@@ -619,8 +642,16 @@ export default function ExamPrepApp() {
                     <p className="font-semibold">Researching... this may take a moment.</p>
                   </div>
                 ) : researchResult && (
-                  <div className="prose dark:prose-invert max-w-none text-base bg-muted/50 p-6 rounded-lg whitespace-pre-wrap">
-                    {researchResult}
+                  <div>
+                    <div className="prose dark:prose-invert max-w-none text-base bg-muted/50 p-6 rounded-lg whitespace-pre-wrap">
+                      {researchResult}
+                    </div>
+                    <div className="mt-4 flex justify-end">
+                      <Button onClick={handleSaveResearchAsNote}>
+                        <Save className="mr-2 h-4 w-4" />
+                        Save as Note
+                      </Button>
+                    </div>
                   </div>
                 )}
               </CardContent>
@@ -664,3 +695,5 @@ export default function ExamPrepApp() {
     </>
   );
 }
+
+    
