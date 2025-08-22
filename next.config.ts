@@ -1,4 +1,6 @@
 import type {NextConfig} from 'next';
+import CopyWebpackPlugin from 'copy-webpack-plugin';
+import path from 'path';
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -18,8 +20,26 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
     config.resolve.alias.canvas = false;
+    
+    // This is required to make `pdfjs-dist` work correctly with Next.js
+    if (!isServer) {
+        config.plugins.push(
+            new CopyWebpackPlugin({
+                patterns: [
+                    {
+                        from: path.join(
+                            path.dirname(require.resolve('pdfjs-dist/package.json')),
+                            'cmaps'
+                        ),
+                        to: 'cmaps/',
+                    },
+                ],
+            })
+        );
+    }
+    
     return config;
   },
 };
