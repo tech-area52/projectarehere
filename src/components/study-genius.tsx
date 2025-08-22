@@ -8,6 +8,7 @@ import { extractTextFromPdf } from '@/ai/flows/extract-text-from-pdf';
 import { simplifyNote } from '@/ai/flows/simplify-note';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -70,6 +71,7 @@ export default function StudyGeniusApp() {
   const [subjects, setSubjects] = useState<string[]>(["Mathematics", "Science", "History", "English", "Programming", "Other"]);
   const [newSubject, setNewSubject] = useState("");
   const [simplifyingNoteId, setSimplifyingNoteId] = useState<number | null>(null);
+  const [viewingNote, setViewingNote] = useState<Note | null>(null);
 
   const fetchNotes = () => {
     setIsLoadingNotes(true);
@@ -394,19 +396,25 @@ export default function StudyGeniusApp() {
                         <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
                       </div>
                     ) : notes.length > 0 ? notes.map(note => (
-                        <div key={note.id} className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3">
-                            <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
-                            <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
-                            <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
-                            <div className="flex gap-2 pt-2">
-                                <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
-                                <Button onClick={() => handleSimplifyNote(note)} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
-                                  {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                                </Button>
-                                <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
-                                <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                        <Dialog key={note.id} onOpenChange={(isOpen) => !isOpen && setViewingNote(null)}>
+                            <div className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3">
+                                <DialogTrigger asChild>
+                                    <h3 className="font-semibold text-lg text-primary hover:underline cursor-pointer" onClick={() => setViewingNote(note)}>
+                                        {note.title}
+                                    </h3>
+                                </DialogTrigger>
+                                <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
+                                <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
+                                <div className="flex gap-2 pt-2">
+                                    <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
+                                    <Button onClick={() => handleSimplifyNote(note)} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
+                                      {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                                    </Button>
+                                    <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
+                                    <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                                </div>
                             </div>
-                        </div>
+                        </Dialog>
                     )) : <p className="text-center text-muted-foreground py-8">No notes yet. Add one!</p>}
                 </CardContent>
               </Card>
@@ -495,6 +503,22 @@ export default function StudyGeniusApp() {
           </TabsContent>
         </div>
       </Tabs>
+      
+      {viewingNote && (
+        <Dialog open={!!viewingNote} onOpenChange={(isOpen) => !isOpen && setViewingNote(null)}>
+            <DialogContent className="max-w-3xl">
+                <DialogHeader>
+                    <DialogTitle>{viewingNote.title}</DialogTitle>
+                    <Badge className="w-fit border-transparent bg-primary/10 text-primary hover:bg-primary/20">{viewingNote.subject}</Badge>
+                </DialogHeader>
+                <div className="mt-4 max-h-[60vh] overflow-y-auto pr-4">
+                  <p className="whitespace-pre-wrap">{viewingNote.content}</p>
+                </div>
+            </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 }
+
+    
