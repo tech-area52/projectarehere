@@ -35,6 +35,22 @@ const featureList = [
     { icon: Trophy, title: "Earn Rewards", description: "Get points for completed quizzes" },
 ];
 
+const defaultNotes: Note[] = [
+    {
+        id: 1,
+        title: "Calculus Derivatives",
+        subject: "Mathematics",
+        content: "The derivative of a function of a real variable measures the sensitivity to change of the function value (output value) with respect to a change in its argument (input value). The derivative of a function f(x) with respect to x is denoted by f'(x). For example, the derivative of f(x) = x^2 is f'(x) = 2x."
+    },
+    {
+        id: 2,
+        title: "World War II Timeline",
+        subject: "History",
+        content: "Key events of World War II include: Germany invading Poland in 1939, which triggered the war. The attack on Pearl Harbor by Japan in 1941, which brought the US into the war. D-Day in 1944, the Allied invasion of Normandy. The war ended in 1945."
+    }
+];
+
+
 export default function StudyGeniusApp() {
   const [activeTab, setActiveTab] = useState("notes");
   const [notes, setNotes] = useState<Note[]>([]);
@@ -53,15 +69,26 @@ export default function StudyGeniusApp() {
   const [subjects, setSubjects] = useState<string[]>(["Mathematics", "Science", "History", "English", "Programming", "Other"]);
   const [newSubject, setNewSubject] = useState("");
 
-  const fetchNotes = async () => {
+  const fetchNotes = () => {
     setIsLoadingNotes(true);
     try {
-      const response = await fetch('/api/notes');
-      const data = await response.json();
-      setNotes(data);
+        const storedNotes = localStorage.getItem('studyGeniusNotes');
+        if (storedNotes) {
+            setNotes(JSON.parse(storedNotes));
+        } else {
+            // If no notes are in storage, set the default notes
+            setNotes(defaultNotes);
+            localStorage.setItem('studyGeniusNotes', JSON.stringify(defaultNotes));
+        }
+        const storedSubjects = localStorage.getItem('studyGeniusSubjects');
+        if (storedSubjects) {
+            setSubjects(JSON.parse(storedSubjects));
+        } else {
+            localStorage.setItem('studyGeniusSubjects', JSON.stringify(subjects));
+        }
     } catch (error) {
-      console.error("Failed to fetch notes:", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not fetch notes." });
+      console.error("Failed to fetch notes from localStorage:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not load your notes." });
     } finally {
       setIsLoadingNotes(false);
     }
@@ -71,7 +98,7 @@ export default function StudyGeniusApp() {
     fetchNotes();
   }, []);
 
-  const handleAddNote = async () => {
+  const handleAddNote = () => {
     if (!newNoteTitle.trim() || !newNoteContent.trim()) {
       toast({
         variant: "destructive",
@@ -80,21 +107,18 @@ export default function StudyGeniusApp() {
       });
       return;
     }
-    const newNote = {
+    const newNote: Note = {
+      id: Date.now(),
       title: newNoteTitle,
       subject: newNoteSubject,
       content: newNoteContent,
     };
     
     try {
-        const response = await fetch('/api/notes', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newNote),
-        });
-        if (!response.ok) throw new Error("Failed to save note");
+        const updatedNotes = [newNote, ...notes];
+        setNotes(updatedNotes);
+        localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
         
-        await fetchNotes(); // Refetch notes to get the latest list
         setNewNoteTitle("");
         setNewNoteContent("");
         toast({ title: "Success", description: "Note added successfully!" });
@@ -104,15 +128,12 @@ export default function StudyGeniusApp() {
     }
   };
 
-  const handleDeleteNote = async (id: number) => {
+  const handleDeleteNote = (id: number) => {
     if (confirm('Are you sure you want to delete this note?')) {
         try {
-            const response = await fetch(`/api/notes/${id}`, {
-                method: 'DELETE',
-            });
-            if (!response.ok) throw new Error("Failed to delete note");
-
-            await fetchNotes(); // Refetch notes
+            const updatedNotes = notes.filter(note => note.id !== id);
+            setNotes(updatedNotes);
+            localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
             toast({ title: "Success", description: "Note deleted." });
         } catch (error) {
             console.error("Failed to delete note:", error);
@@ -259,6 +280,7 @@ export default function StudyGeniusApp() {
     if (newSubject.trim() && !subjects.find(s => s.toLowerCase() === newSubject.trim().toLowerCase())) {
         const updatedSubjects = [...subjects, newSubject.trim()];
         setSubjects(updatedSubjects);
+        localStorage.setItem('studyGeniusSubjects', JSON.stringify(updatedSubjects));
         setNewNoteSubject(newSubject.trim());
         setNewSubject("");
         toast({ title: "Subject Added", description: `"${newSubject.trim()}" has been added to the list.` });
@@ -452,5 +474,3 @@ export default function StudyGeniusApp() {
     </>
   );
 }
-
-    
