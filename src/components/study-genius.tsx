@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -24,11 +25,6 @@ type Note = {
 
 type QuizQuestion = GenerateQuizFromNoteOutput["quizQuestions"][0];
 
-const sampleNotes: Note[] = [
-  { id: 1, title: "Calculus Derivatives", subject: "Mathematics", content: "The derivative of a function of a real variable measures the sensitivity to change of the function value (output value) with respect to a change in its argument (input value). The derivative of a function f(x) with respect to x is denoted by f'(x). For example, the derivative of f(x) = x^2 is f'(x) = 2x." },
-  { id: 2, title: "World War II Timeline", subject: "History", content: "Key events of World War II include: Germany invading Poland in 1939, which triggered the war. The attack on Pearl Harbor by Japan in 1941, which brought the US into the war. D-Day in 1944, the Allied invasion of Normandy. The war ended in 1945." }
-];
-
 const featureList = [
     { icon: Upload, title: "Upload Notes", description: "Save notes in various formats" },
     { icon: Folder, title: "Organize by Subject", description: "Categorize your study materials" },
@@ -40,7 +36,7 @@ const featureList = [
 
 export default function StudyGeniusApp() {
   const [activeTab, setActiveTab] = useState("notes");
-  const [notes, setNotes] = useState<Note[]>(sampleNotes);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [newNoteTitle, setNewNoteTitle] = useState("");
   const [newNoteSubject, setNewNoteSubject] = useState("Mathematics");
   const [newNoteContent, setNewNoteContent] = useState("");
@@ -52,8 +48,27 @@ export default function StudyGeniusApp() {
   const [quizResult, setQuizResult] = useState<{ score: number; total: number } | null>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isLoadingNotes, setIsLoadingNotes] = useState(true);
 
-  const handleAddNote = () => {
+  const fetchNotes = async () => {
+    setIsLoadingNotes(true);
+    try {
+      const response = await fetch('/api/notes');
+      const data = await response.json();
+      setNotes(data);
+    } catch (error) {
+      console.error("Failed to fetch notes:", error);
+      toast({ variant: "destructive", title: "Error", description: "Could not fetch notes." });
+    } finally {
+      setIsLoadingNotes(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotes();
+  }, []);
+
+  const handleAddNote = async () => {
     if (!newNoteTitle.trim() || !newNoteContent.trim()) {
       toast({
         variant: "destructive",
@@ -63,21 +78,43 @@ export default function StudyGeniusApp() {
       return;
     }
     const newNote = {
-      id: Date.now(),
       title: newNoteTitle,
       subject: newNoteSubject,
       content: newNoteContent,
     };
-    setNotes([newNote, ...notes]);
-    setNewNoteTitle("");
-    setNewNoteContent("");
-    toast({ title: "Success", description: "Note added successfully!" });
+    
+    try {
+        const response = await fetch('/api/notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newNote),
+        });
+        if (!response.ok) throw new Error("Failed to save note");
+        
+        await fetchNotes(); // Refetch notes to get the latest list
+        setNewNoteTitle("");
+        setNewNoteContent("");
+        toast({ title: "Success", description: "Note added successfully!" });
+    } catch (error) {
+        console.error("Failed to add note:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to save note." });
+    }
   };
 
-  const handleDeleteNote = (id: number) => {
+  const handleDeleteNote = async (id: number) => {
     if (confirm('Are you sure you want to delete this note?')) {
-        setNotes(notes.filter(note => note.id !== id));
-        toast({ title: "Success", description: "Note deleted." });
+        try {
+            const response = await fetch(`/api/notes/${id}`, {
+                method: 'DELETE',
+            });
+            if (!response.ok) throw new Error("Failed to delete note");
+
+            await fetchNotes(); // Refetch notes
+            toast({ title: "Success", description: "Note deleted." });
+        } catch (error) {
+            console.error("Failed to delete note:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete note." });
+        }
     }
   };
 
@@ -244,7 +281,11 @@ export default function StudyGeniusApp() {
                   <CardTitle className="flex items-center gap-2"><FileText /> My Notes</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 max-h-[60vh] overflow-y-auto">
-                    {notes.length > 0 ? notes.map(note => (
+                    {isLoadingNotes ? (
+                      <div className="flex items-center justify-center h-full">
+                        <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
+                      </div>
+                    ) : notes.length > 0 ? notes.map(note => (
                         <div key={note.id} className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3">
                             <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
                             <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
