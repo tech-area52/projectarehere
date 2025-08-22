@@ -32,14 +32,14 @@ const nextConfig: NextConfig = {
                         path.dirname(require.resolve('pdfjs-dist/package.json')),
                         'cmaps'
                     ),
-                    to: 'cmaps/',
+                    to: path.join(config.output.path, 'cmaps'),
                 },
                 {
                     from: path.join(
                         path.dirname(require.resolve('pdfjs-dist/package.json')),
                         'build/pdf.worker.mjs'
                     ),
-                    to: 'static/chunks/',
+                    to: path.join(config.output.path, 'static/chunks'),
                 }
             ],
         })
