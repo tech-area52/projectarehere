@@ -6,15 +6,16 @@ import { useRouter } from 'next/navigation';
 import type { GenerateQuizFromNoteOutput } from '@/ai/flows/generate-quiz-from-note';
 import { generateQuizFromNote } from '@/ai/flows/generate-quiz-from-note';
 import { extractTextFromPdf } from '@/ai/flows/extract-text-from-pdf';
+import { researchTopic } from '@/ai/flows/research-topic';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search, BookOpen } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 import { Progress } from "@/components/ui/progress";
@@ -91,6 +92,10 @@ export default function StudyGeniusApp() {
   const router = useRouter();
   const [motivationalQuote, setMotivationalQuote] = useState({ quote: "", author: "" });
   const [searchQuery, setSearchQuery] = useState("");
+  const [researchQuery, setResearchQuery] = useState("");
+  const [researchResult, setResearchResult] = useState("");
+  const [isResearching, setIsResearching] = useState(false);
+
 
   useEffect(() => {
     // This check is to prevent hydration errors with `Math.random`
@@ -370,6 +375,32 @@ export default function StudyGeniusApp() {
     note.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
     note.subject.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  
+  const handleResearch = async () => {
+    if (!researchQuery.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Please enter a topic to research.',
+      });
+      return;
+    }
+    setIsResearching(true);
+    setResearchResult('');
+    try {
+      const result = await researchTopic({topic: researchQuery});
+      setResearchResult(result.summary);
+    } catch (error) {
+      console.error('Research failed:', error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Error',
+        description: 'An error occurred while researching the topic.',
+      });
+    } finally {
+      setIsResearching(false);
+    }
+  };
 
   return (
     <>
@@ -386,9 +417,10 @@ export default function StudyGeniusApp() {
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 bg-white/20 backdrop-blur-sm h-auto p-1.5 rounded-lg">
+        <TabsList className="grid w-full grid-cols-4 bg-white/20 backdrop-blur-sm h-auto p-1.5 rounded-lg">
             <TabsTrigger value="notes" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">My Notes</TabsTrigger>
             <TabsTrigger value="quiz" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">Quiz Generator</TabsTrigger>
+            <TabsTrigger value="research" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">Research</TabsTrigger>
             <TabsTrigger value="features" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">Features</TabsTrigger>
         </TabsList>
         
@@ -558,6 +590,42 @@ export default function StudyGeniusApp() {
               </CardContent>
             </Card>
           </TabsContent>
+          
+          <TabsContent value="research">
+            <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BookOpen /> AI Research Assistant
+                </CardTitle>
+                <CardDescription>
+                  Enter a topic, and the AI will search the web to give you a summary.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-2 mb-4">
+                  <Input 
+                    placeholder="e.g., Quantum Computing"
+                    value={researchQuery}
+                    onChange={(e) => setResearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleResearch()}
+                  />
+                  <Button onClick={handleResearch} disabled={isResearching}>
+                    {isResearching ? <LoaderCircle className="animate-spin" /> : "Research"}
+                  </Button>
+                </div>
+                {isResearching ? (
+                  <div className="flex flex-col items-center justify-center min-h-[200px] text-primary">
+                    <LoaderCircle className="h-10 w-10 animate-spin mb-4" />
+                    <p className="font-semibold">Researching... this may take a moment.</p>
+                  </div>
+                ) : researchResult && (
+                  <div className="prose dark:prose-invert max-w-none text-base bg-muted/50 p-6 rounded-lg whitespace-pre-wrap">
+                    {researchResult}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           <TabsContent value="features">
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -596,5 +664,3 @@ export default function StudyGeniusApp() {
     </>
   );
 }
-
-    
