@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import type { GenerateQuizFromNoteOutput } from '@/ai/flows/generate-quiz-from-note';
 import { generateQuizFromNote } from '@/ai/flows/generate-quiz-from-note';
 import { extractTextFromPdf } from '@/ai/flows/extract-text-from-pdf';
+import { simplifyNote } from '@/ai/flows/simplify-note';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 
@@ -68,6 +69,7 @@ export default function StudyGeniusApp() {
   const [isLoadingNotes, setIsLoadingNotes] = useState(true);
   const [subjects, setSubjects] = useState<string[]>(["Mathematics", "Science", "History", "English", "Programming", "Other"]);
   const [newSubject, setNewSubject] = useState("");
+  const [simplifyingNoteId, setSimplifyingNoteId] = useState<number | null>(null);
 
   const fetchNotes = () => {
     setIsLoadingNotes(true);
@@ -196,6 +198,25 @@ export default function StudyGeniusApp() {
         });
     }
   };
+
+  const handleSimplifyNote = async (noteToSimplify: Note) => {
+    setSimplifyingNoteId(noteToSimplify.id);
+    try {
+      const { simplifiedContent } = await simplifyNote({ noteContent: noteToSimplify.content });
+      const updatedNotes = notes.map(note => 
+        note.id === noteToSimplify.id ? { ...note, content: simplifiedContent } : note
+      );
+      setNotes(updatedNotes);
+      localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
+      toast({ title: "Note Simplified", description: "The note has been updated with a simpler version." });
+    } catch (error) {
+      console.error("Simplification failed:", error);
+      toast({ variant: "destructive", title: "AI Error", description: "Could not simplify the note." });
+    } finally {
+      setSimplifyingNoteId(null);
+    }
+  };
+
 
   const handleSelectOption = (option: string) => {
     setUserAnswers(prev => ({ ...prev, [currentQuestionIndex]: option }));
@@ -379,6 +400,9 @@ export default function StudyGeniusApp() {
                             <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
                             <div className="flex gap-2 pt-2">
                                 <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
+                                <Button onClick={() => handleSimplifyNote(note)} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
+                                  {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                                </Button>
                                 <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
                                 <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
                             </div>
@@ -408,8 +432,8 @@ export default function StudyGeniusApp() {
                             {quizQuestions.map((q, index) => (
                                 <div key={index} className="p-4 rounded-lg bg-muted/50">
                                     <p className="font-semibold">{index + 1}. {q.question}</p>
-                                    <p className={`text-sm mt-1 ${userAnswers[index] === q.correctAnswer ? 'text-chart-2' : 'text-destructive'}`}>Your answer: {userAnswers[index] || "Not answered"}</p>
-                                    {userAnswers[index] !== q.correctAnswer && <p className="text-sm mt-1 text-chart-2">Correct answer: {q.correctAnswer}</p>}
+                                    <p className={`text-sm mt-1 ${userAnswers[index] === q.correctAnswer ? 'text-green-600' : 'text-destructive'}`}>Your answer: {userAnswers[index] || "Not answered"}</p>
+                                    {userAnswers[index] !== q.correctAnswer && <p className="text-sm mt-1 text-green-600">Correct answer: {q.correctAnswer}</p>}
                                 </div>
                             ))}
                         </div>
