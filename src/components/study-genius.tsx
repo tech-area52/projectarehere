@@ -56,6 +56,14 @@ const defaultNotes: Note[] = [
     }
 ];
 
+const motivationalQuotes = [
+    { quote: "The beautiful thing about learning is that no one can take it away from you.", author: "B.B. King" },
+    { quote: "The expert in anything was once a beginner.", author: "Helen Hayes" },
+    { quote: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { quote: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+    { quote: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" }
+];
+
 const TIME_PER_QUESTION = 30; // 30 seconds per question
 
 
@@ -82,6 +90,12 @@ export default function StudyGeniusApp() {
   const [quizTotalTime, setQuizTotalTime] = useState(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const router = useRouter();
+  const [motivationalQuote, setMotivationalQuote] = useState({ quote: "", author: "" });
+
+  useEffect(() => {
+    const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+    setMotivationalQuote(motivationalQuotes[randomIndex]);
+  }, []);
 
   const clearTimer = () => {
     if (timerRef.current) {
@@ -556,10 +570,16 @@ export default function StudyGeniusApp() {
                 </Card>
                 <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300 flex items-center justify-center bg-white/90 backdrop-blur-sm dark:bg-zinc-900/90">
                     <CardContent className="p-6">
-                        <p className="text-2xl italic text-center text-foreground">
-                        "The beautiful thing about learning is that no one can take it away from you."
-                        </p>
-                        <p className="text-right mt-4 font-semibold text-primary">- B.B. King</p>
+                        {motivationalQuote.quote ? (
+                          <>
+                            <p className="text-2xl italic text-center text-foreground">
+                            "{motivationalQuote.quote}"
+                            </p>
+                            <p className="text-right mt-4 font-semibold text-primary">- {motivationalQuote.author}</p>
+                          </>
+                        ) : (
+                          <p className="text-2xl italic text-center text-foreground">Loading quote...</p>
+                        )}
                     </CardContent>
                 </Card>
              </div>
@@ -569,5 +589,7 @@ export default function StudyGeniusApp() {
     </>
   );
 }
+
+    
 
     
