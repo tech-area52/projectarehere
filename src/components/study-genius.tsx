@@ -439,23 +439,21 @@ export default function StudyGeniusApp() {
                       </div>
                     ) : notes.length > 0 ? notes.map(note => (
                         <Dialog key={note.id} onOpenChange={(isOpen) => !isOpen && setViewingNote(null)}>
-                            <div className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3">
-                                <DialogTrigger asChild>
-                                    <h3 className="font-semibold text-lg text-primary hover:underline cursor-pointer" onClick={() => setViewingNote(note)}>
-                                        {note.title}
-                                    </h3>
-                                </DialogTrigger>
-                                <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
-                                <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
-                                <div className="flex gap-2 pt-2">
-                                    <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
-                                    <Button onClick={() => handleSimplifyNote(note)} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
-                                      {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                                    </Button>
-                                    <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
-                                    <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                            <DialogTrigger asChild>
+                                <div className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3 cursor-pointer hover:bg-muted/80 transition-colors">
+                                    <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
+                                    <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
+                                    <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
+                                    <div className="flex gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
+                                        <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
+                                        <Button onClick={() => handleSimplifyNote(note)} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
+                                          {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                                        </Button>
+                                        <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
+                                        <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                                    </div>
                                 </div>
-                            </div>
+                            </DialogTrigger>
                         </Dialog>
                     )) : <p className="text-center text-muted-foreground py-8">No notes yet. Add one!</p>}
                 </CardContent>
