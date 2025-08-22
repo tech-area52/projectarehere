@@ -69,15 +69,20 @@ export default function SimplifyNotePage() {
     
     try {
         const storedNotes = localStorage.getItem('studyGeniusNotes');
-        if (storedNotes) {
-            const notes: Note[] = JSON.parse(storedNotes);
-            const updatedNotes = notes.map(n => 
-                n.id === note.id ? { ...n, content: simplifiedContent } : n
-            );
-            localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
-            toast({ title: "Note Updated", description: "The simplified content has been saved." });
-            router.push('/');
-        }
+        const notes: Note[] = storedNotes ? JSON.parse(storedNotes) : [];
+        
+        const newSimplifiedNote: Note = {
+            id: Date.now(),
+            title: `${note.title} (Simplified)`,
+            subject: note.subject,
+            faculty: note.faculty,
+            content: simplifiedContent,
+        };
+
+        const updatedNotes = [newSimplifiedNote, ...notes];
+        localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
+        toast({ title: "Simplified Note Saved", description: "A new simplified note has been added to your collection." });
+        router.push('/');
     } catch (error) {
         console.error("Failed to save simplified note", error);
         toast({ variant: "destructive", title: "Error", description: "Could not save the simplified note." });
@@ -131,7 +136,7 @@ export default function SimplifyNotePage() {
                             <p className="whitespace-pre-wrap">{simplifiedContent}</p>
                         </div>
                         <div className="mt-6 flex justify-end">
-                            <Button onClick={handleSaveSimplifiedNote}>Save Simplified Version</Button>
+                            <Button onClick={handleSaveSimplifiedNote}>Save as New Note</Button>
                         </div>
                     </>
                 )}
