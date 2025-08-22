@@ -428,7 +428,7 @@ export default function StudyGeniusApp() {
                   <Button onClick={handleAddNote} className="w-full bg-primary hover:bg-primary/90">Save Note</Button>
                 </CardContent>
               </Card>
-              <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300">
+              <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300 h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><FileText /> My Notes</CardTitle>
                 </CardHeader>
@@ -569,5 +569,3 @@ export default function StudyGeniusApp() {
     </>
   );
 }
-
-    
