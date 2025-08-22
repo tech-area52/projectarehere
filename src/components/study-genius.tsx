@@ -432,7 +432,7 @@ export default function StudyGeniusApp() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2"><FileText /> My Notes</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4 max-h-[60vh] overflow-y-auto">
+                <CardContent className="space-y-4 max-h-[75vh] overflow-y-auto">
                     {isLoadingNotes ? (
                       <div className="flex items-center justify-center h-full">
                         <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
