@@ -485,10 +485,14 @@ export default function StudyGeniusApp() {
                     <p className="text-lg font-semibold">Generating your quiz...</p>
                   </div>
                 ) : quizResult ? (
-                    <div className="w-full">
-                        <h2 className="text-2xl font-bold text-center mb-4">Quiz Complete!</h2>
-                        <p className="text-xl text-center mb-6 text-primary font-semibold">You scored: {quizResult.score} / {quizResult.total}</p>
-                        <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-2">
+                    <div className="w-full text-center">
+                        <h2 className="text-2xl font-bold mb-4">Quiz Complete!</h2>
+                        <p className="text-xl text-primary font-semibold">You scored: {quizResult.score} / {quizResult.total}</p>
+                        <div className="flex items-center justify-center gap-2 text-2xl font-bold text-yellow-500 my-6">
+                            <Trophy className="h-8 w-8" />
+                            <span>{quizResult.score * 10} Points Earned!</span>
+                        </div>
+                        <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-2 text-left">
                             {quizQuestions.map((q, index) => (
                                 <div key={index} className="p-4 rounded-lg bg-muted/50">
                                     <p className="font-semibold">{index + 1}. {q.question}</p>
