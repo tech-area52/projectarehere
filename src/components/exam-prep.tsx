@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search, BookOpen, Save } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles, User, Search, BookOpen, Save, Calendar } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 import { Progress } from "@/components/ui/progress";
@@ -26,6 +26,7 @@ type Note = {
   subject: string;
   content: string;
   faculty: string;
+  createdAt: string;
 };
 
 type QuizQuestion = GenerateQuizFromNoteOutput["quizQuestions"][0];
@@ -45,14 +46,16 @@ const defaultNotes: Note[] = [
         title: "Calculus Derivatives",
         subject: "Mathematics",
         content: "The derivative of a function of a real variable measures the sensitivity to change of the function value (output value) with respect to a change in its argument (input value). The derivative of a function f(x) with respect to x is denoted by f'(x). For example, the derivative of f(x) = x^2 is f'(x) = 2x.",
-        faculty: "Dr. Smith"
+        faculty: "Dr. Smith",
+        createdAt: new Date().toISOString()
     },
     {
         id: 2,
         title: "World War II Timeline",
         subject: "History",
         content: "Key events of World War II include: Germany invading Poland in 1939, which triggered the war. The attack on Pearl Harbor by Japan in 1941, which brought the US into the war. D-Day in 1944, the Allied invasion of Normandy. The war ended in 1945.",
-        faculty: "Prof. Jones"
+        faculty: "Prof. Jones",
+        createdAt: new Date().toISOString()
     }
 ];
 
@@ -171,7 +174,8 @@ export default function ExamPrepApp() {
       title: newNoteTitle,
       subject: newNoteSubject,
       content: newNoteContent,
-      faculty: newNoteFaculty
+      faculty: newNoteFaculty,
+      createdAt: new Date().toISOString(),
     };
     
     try {
@@ -411,6 +415,7 @@ export default function ExamPrepApp() {
       subject: "Research",
       content: researchResult,
       faculty: "AI Assistant",
+      createdAt: new Date().toISOString(),
     };
   
     try {
@@ -523,11 +528,15 @@ export default function ExamPrepApp() {
                         <div key={note.id} onClick={() => router.push(`/notes/${note.id}`)} className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3 cursor-pointer hover:bg-muted/80 transition-colors">
                             <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
                             <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
                                 <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
                                 <div className="flex items-center gap-1.5">
                                     <User className="h-4 w-4" />
                                     <span>{note.faculty}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                    <Calendar className="h-4 w-4" />
+                                    <span>{new Date(note.createdAt).toLocaleDateString()}</span>
                                 </div>
                             </div>
                             <div className="flex gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
@@ -695,5 +704,3 @@ export default function ExamPrepApp() {
     </>
   );
 }
-
-    

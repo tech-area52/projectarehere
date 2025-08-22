@@ -7,7 +7,7 @@ import { simplifyNote } from '@/ai/flows/simplify-note';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, BrainCircuit, LoaderCircle, User, Wand2 } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, Calendar, LoaderCircle, User, Wand2 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useToast } from '@/hooks/use-toast';
 
@@ -17,6 +17,7 @@ type Note = {
   subject: string;
   content: string;
   faculty: string;
+  createdAt: string;
 };
 
 export default function SimplifyNotePage() {
@@ -77,6 +78,7 @@ export default function SimplifyNotePage() {
             subject: note.subject,
             faculty: note.faculty,
             content: simplifiedContent,
+            createdAt: new Date().toISOString(),
         };
 
         const updatedNotes = [newSimplifiedNote, ...notes];
@@ -116,11 +118,15 @@ export default function SimplifyNotePage() {
                 <CardDescription>
                     AI has simplified the note titled: "{note.title}"
                 </CardDescription>
-                <div className="flex items-center gap-4 pt-2 text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-muted-foreground">
                     <Badge className="w-fit border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
                     <div className="flex items-center gap-1.5">
                         <User className="h-4 w-4" />
                         <span>{note.faculty}</span>
+                    </div>
+                     <div className="flex items-center gap-1.5">
+                        <Calendar className="h-4 w-4" />
+                        <span>{new Date(note.createdAt).toLocaleString()}</span>
                     </div>
                 </div>
               </CardHeader>

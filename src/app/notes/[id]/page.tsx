@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, BrainCircuit, User } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, Calendar, User } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 type Note = {
@@ -15,6 +15,7 @@ type Note = {
   subject: string;
   content: string;
   faculty: string;
+  createdAt: string;
 };
 
 export default function NoteViewPage() {
@@ -71,11 +72,15 @@ export default function NoteViewPage() {
             <Card className="shadow-xl w-full max-w-4xl mx-auto">
               <CardHeader>
                 <CardTitle className="text-3xl font-bold">{note.title}</CardTitle>
-                <div className="flex items-center gap-4 pt-2 text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-muted-foreground">
                     <Badge className="w-fit border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
                     <div className="flex items-center gap-1.5">
                         <User className="h-4 w-4" />
                         <span>{note.faculty}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <Calendar className="h-4 w-4" />
+                        <span>{new Date(note.createdAt).toLocaleString()}</span>
                     </div>
                 </div>
               </CardHeader>
@@ -99,5 +104,3 @@ export default function NoteViewPage() {
     </div>
   );
 }
-
-    
