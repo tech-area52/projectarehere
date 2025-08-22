@@ -1,5 +1,11 @@
 [
   {
+    "title": "note no 1",
+    "subject": "Other",
+    "content": "The Project Documents \nThe Project Documents serving as inputs to this process include, but are not limited to: \nActivity attributes : Providing details used to build the schedule model. \nActivity list : Identifying the activities to be included in the schedule model. \nAssumption log : Recording assumptions and constraints that may impact the project schedule. \nBasis of estimate : Supporting documentation explaining how the duration estimates were derived. \nDuration estimates : Quantitative assessments of work periods required to complete each activity, used \nfor schedule calculation. \nLessons learned : Applying previous schedule model development insights to enhance schedule validity \nin later project phases. \nMilestone list : Scheduled dates for specific milestones. \nProject schedule network diagrams : Depicting logical relationships of predecessors and successors \nused for schedule calculation. \nProject team assignments : Specifying resource assignments for each activity. \nResource calendars : Information on resource availability during the project. \nResource requirements : Identifying types and quantities of resources required for each activity in the \nschedule model. \nRisk register : Providing details of identified risks and their characteristics that influence the schedule \nmodel. Risk information is used to determine schedule reserves. \nAgreement : As vendors develop the specifics of how they will execute the project work to fulfill \ncontractual commitments, they can provide valuable inputs to the project schedule. \nA Enterprise Environmental Factor : The Develop Schedule process can be influenced by various \nenterprise environmental factors, including but not limited to: \no Government or industry standards \no Communication channels \nOrganizational Process Asset : The organizational process assets that can influence the Develop \nSchedule process include but are not limited to: \no Scheduling methodology containing the policies governing schedule model development an",
+    "id": 1755900322326
+  },
+  {
     "title": "goo",
     "subject": "Other",
     "content": "mtmmtmgrtijotimnt",

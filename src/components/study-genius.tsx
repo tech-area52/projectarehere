@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2 } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 
@@ -145,6 +145,18 @@ export default function StudyGeniusApp() {
     }
   };
   
+  const handleShareNote = (note: Note) => {
+    const shareText = `Title: ${note.title}\n\nContent:\n${note.content}`;
+    navigator.clipboard.writeText(shareText)
+      .then(() => {
+        toast({ title: "Copied to Clipboard", description: "Note content has been copied." });
+      })
+      .catch(err => {
+        console.error("Failed to copy note:", err);
+        toast({ variant: "destructive", title: "Error", description: "Could not copy note." });
+      });
+  };
+
   const handleSelectOption = (option: string) => {
     setUserAnswers(prev => ({ ...prev, [currentQuestionIndex]: option }));
   };
@@ -305,6 +317,7 @@ export default function StudyGeniusApp() {
                             <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
                             <div className="flex gap-2 pt-2">
                                 <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
+                                <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
                                 <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
                             </div>
                         </div>
@@ -399,3 +412,5 @@ export default function StudyGeniusApp() {
     </>
   );
 }
+
+    
