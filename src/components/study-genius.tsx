@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { GenerateQuizFromNoteOutput } from '@/ai/flows/generate-quiz-from-note';
 import { generateQuizFromNote } from '@/ai/flows/generate-quiz-from-note';
+import { extractTextFromPdf } from '@/ai/flows/extract-text-from-pdf';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,11 +45,13 @@ export default function StudyGeniusApp() {
   const [newNoteSubject, setNewNoteSubject] = useState("Mathematics");
   const [newNoteContent, setNewNoteContent] = useState("");
   const [isLoadingQuiz, setIsLoadingQuiz] = useState(false);
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [quizResult, setQuizResult] = useState<{ score: number; total: number } | null>(null);
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAddNote = () => {
     if (!newNoteTitle.trim() || !newNoteContent.trim()) {
@@ -136,6 +139,44 @@ export default function StudyGeniusApp() {
     setCurrentQuestionIndex(0);
   }
 
+  const handlePdfUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== 'application/pdf') {
+      toast({
+        variant: "destructive",
+        title: "Invalid File Type",
+        description: "Please upload a PDF file.",
+      });
+      return;
+    }
+    
+    setIsUploadingPdf(true);
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfData = new Uint8Array(arrayBuffer);
+      const {text} = await extractTextFromPdf({pdfData});
+
+      if(text) {
+        setNewNoteTitle(file.name.replace('.pdf', ''));
+        setNewNoteContent(text);
+        toast({ title: "PDF Processed", description: "Extracted text from PDF. Review and save the note." });
+      } else {
+        toast({ variant: "destructive", title: "Extraction Failed", description: "Could not extract text from the PDF." });
+      }
+    } catch (error) {
+      console.error("PDF processing failed:", error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to process PDF file." });
+    } finally {
+      setIsUploadingPdf(false);
+      // Reset file input
+      if(fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
   return (
     <>
       <header className="text-center py-5 text-white mb-6">
@@ -159,7 +200,16 @@ export default function StudyGeniusApp() {
             <div className="grid md:grid-cols-2 gap-6">
               <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2"><PlusCircle /> Add New Note</CardTitle>
+                  <CardTitle className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <PlusCircle /> Add New Note
+                    </div>
+                    <input type="file" ref={fileInputRef} onChange={handlePdfUpload} accept="application/pdf" className="hidden" />
+                    <Button onClick={() => fileInputRef.current?.click()} variant="outline" size="sm" disabled={isUploadingPdf}>
+                      {isUploadingPdf ? <LoaderCircle className="animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                      Upload PDF
+                    </Button>
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
@@ -178,12 +228,13 @@ export default function StudyGeniusApp() {
                         <SelectItem value="History">History</SelectItem>
                         <SelectItem value="English">English</SelectItem>
                         <SelectItem value="Programming">Programming</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div>
                     <Label htmlFor="note-content">Content</Label>
-                    <Textarea id="note-content" rows={5} placeholder="Enter your note content" value={newNoteContent} onChange={e => setNewNoteContent(e.target.value)} />
+                    <Textarea id="note-content" rows={5} placeholder="Enter your note content or upload a PDF" value={newNoteContent} onChange={e => setNewNoteContent(e.target.value)} />
                   </div>
                   <Button onClick={handleAddNote} className="w-full bg-primary hover:bg-primary/90">Save Note</Button>
                 </CardContent>
