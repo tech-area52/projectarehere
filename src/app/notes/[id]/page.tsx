@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, BrainCircuit } from 'lucide-react';
+import { ArrowLeft, BrainCircuit, User } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 type Note = {
@@ -14,6 +14,7 @@ type Note = {
   title: string;
   subject: string;
   content: string;
+  faculty: string;
 };
 
 export default function NoteViewPage() {
@@ -70,7 +71,13 @@ export default function NoteViewPage() {
             <Card className="shadow-xl w-full max-w-4xl mx-auto">
               <CardHeader>
                 <CardTitle className="text-3xl font-bold">{note.title}</CardTitle>
-                <Badge className="w-fit border-transparent bg-primary/10 text-primary hover:bg-primary/20 mt-2">{note.subject}</Badge>
+                <div className="flex items-center gap-4 pt-2 text-muted-foreground">
+                    <Badge className="w-fit border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
+                    <div className="flex items-center gap-1.5">
+                        <User className="h-4 w-4" />
+                        <span>{note.faculty}</span>
+                    </div>
+                </div>
               </CardHeader>
               <CardContent className="mt-4">
                 <div className="prose dark:prose-invert max-w-none text-lg">
@@ -92,3 +99,5 @@ export default function NoteViewPage() {
     </div>
   );
 }
+
+    
