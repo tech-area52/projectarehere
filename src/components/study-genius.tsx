@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus, Sparkles } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
+import { Progress } from "@/components/ui/progress";
 
 type Note = {
   id: number;
@@ -52,6 +53,8 @@ const defaultNotes: Note[] = [
     }
 ];
 
+const TIME_PER_QUESTION = 30; // 30 seconds per question
+
 
 export default function StudyGeniusApp() {
   const [activeTab, setActiveTab] = useState("notes");
@@ -72,6 +75,33 @@ export default function StudyGeniusApp() {
   const [newSubject, setNewSubject] = useState("");
   const [simplifyingNoteId, setSimplifyingNoteId] = useState<number | null>(null);
   const [viewingNote, setViewingNote] = useState<Note | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState(0);
+  const [quizTotalTime, setQuizTotalTime] = useState(0);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const clearTimer = () => {
+    if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    if (timeRemaining > 0 && !quizResult) {
+      timerRef.current = setInterval(() => {
+        setTimeRemaining(prevTime => prevTime - 1);
+      }, 1000);
+    } else if (timeRemaining === 0 && quizQuestions.length > 0 && !quizResult) {
+      clearTimer();
+      finishQuiz();
+      toast({
+        variant: "destructive",
+        title: "Time's Up!",
+        description: "The quiz has been submitted automatically.",
+      });
+    }
+    return () => clearTimer();
+  }, [timeRemaining, quizQuestions, quizResult]);
 
   const fetchNotes = () => {
     setIsLoadingNotes(true);
@@ -80,7 +110,6 @@ export default function StudyGeniusApp() {
         if (storedNotes) {
             setNotes(JSON.parse(storedNotes));
         } else {
-            // If no notes are in storage, set the default notes
             setNotes(defaultNotes);
             localStorage.setItem('studyGeniusNotes', JSON.stringify(defaultNotes));
         }
@@ -149,20 +178,20 @@ export default function StudyGeniusApp() {
   const handleGenerateQuizFromNote = async (note: Note) => {
     setActiveTab("quiz");
     setIsLoadingQuiz(true);
-    setQuizQuestions([]);
-    setQuizResult(null);
-    setUserAnswers({});
-    setCurrentQuestionIndex(0);
+    resetQuiz();
 
     try {
       const result = await generateQuizFromNote({
         noteContent: note.content,
         questionCount: 5,
       });
-      if (result.quizQuestions.length === 0) {
-        toast({ variant: "destructive", title: "Error", description: "Could not generate a quiz from this note. Please try a different one." });
-      } else {
+      if (result.quizQuestions.length > 0) {
         setQuizQuestions(result.quizQuestions);
+        const totalTime = result.quizQuestions.length * TIME_PER_QUESTION;
+        setTimeRemaining(totalTime);
+        setQuizTotalTime(totalTime);
+      } else {
+        toast({ variant: "destructive", title: "Error", description: "Could not generate a quiz from this note. Please try a different one." });
       }
     } catch (error) {
       console.error("Quiz generation failed:", error);
@@ -219,6 +248,17 @@ export default function StudyGeniusApp() {
     }
   };
 
+  const finishQuiz = () => {
+    let score = 0;
+    quizQuestions.forEach((q, index) => {
+        if (userAnswers[index] === q.correctAnswer) {
+            score++;
+        }
+    });
+    setQuizResult({ score, total: quizQuestions.length });
+    clearTimer();
+  };
+
 
   const handleSelectOption = (option: string) => {
     setUserAnswers(prev => ({ ...prev, [currentQuestionIndex]: option }));
@@ -228,14 +268,7 @@ export default function StudyGeniusApp() {
     if (currentQuestionIndex < quizQuestions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
     } else {
-      // Finish quiz
-      let score = 0;
-      quizQuestions.forEach((q, index) => {
-        if (userAnswers[index] === q.correctAnswer) {
-          score++;
-        }
-      });
-      setQuizResult({ score, total: quizQuestions.length });
+      finishQuiz();
     }
   };
 
@@ -250,6 +283,9 @@ export default function StudyGeniusApp() {
     setQuizResult(null);
     setUserAnswers({});
     setCurrentQuestionIndex(0);
+    clearTimer();
+    setTimeRemaining(0);
+    setQuizTotalTime(0);
   }
 
   const handlePdfUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -312,6 +348,12 @@ export default function StudyGeniusApp() {
     } else {
         toast({ variant: "destructive", title: "Error", description: "This subject already exists." });
     }
+  };
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
 
@@ -451,7 +493,14 @@ export default function StudyGeniusApp() {
                     </div>
                 ) : quizQuestions.length > 0 ? (
                   <div className="w-full">
-                    <p className="text-center text-sm text-muted-foreground mb-2">Question {currentQuestionIndex + 1} of {quizQuestions.length}</p>
+                    <div className="flex justify-between items-center mb-4">
+                        <p className="text-sm text-muted-foreground">Question {currentQuestionIndex + 1} of {quizQuestions.length}</p>
+                        <div className="flex items-center gap-2 font-semibold text-primary">
+                            <Timer className="h-5 w-5" />
+                            <span>{formatTime(timeRemaining)}</span>
+                        </div>
+                    </div>
+                    <Progress value={(timeRemaining / quizTotalTime) * 100} className="mb-6 h-2" />
                     <div className="text-xl font-semibold mb-6 text-center">{quizQuestions[currentQuestionIndex].question}</div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         {quizQuestions[currentQuestionIndex].options.map(option => (
