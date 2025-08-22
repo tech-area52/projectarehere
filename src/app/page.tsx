@@ -2,7 +2,7 @@ import StudyGeniusApp from '@/components/study-genius';
 
 export default function Home() {
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-[#6a11cb] to-[#2575fc] p-4 sm:p-5 md:p-8">
+    <div className="min-h-screen w-full bg-gradient-to-br from-[#6a11cb] to-[#2575fc] dark:from-gray-900 dark:to-black p-4 sm:p-5 md:p-8">
       <div className="container mx-auto">
         <StudyGeniusApp />
       </div>

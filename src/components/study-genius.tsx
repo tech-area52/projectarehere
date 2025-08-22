@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
+import { ThemeToggle } from './theme-toggle';
 
 type Note = {
   id: number;
@@ -225,20 +226,23 @@ export default function StudyGeniusApp() {
 
   return (
     <>
-      <header className="text-center py-5 text-white mb-6">
+      <header className="text-center py-5 text-white mb-6 relative">
         <h1 className="text-4xl md:text-5xl font-bold flex items-center justify-center gap-3 text-shadow-lg">
           <BrainCircuit size={48} /> StudyGenius
         </h1>
         <p className="text-lg md:text-xl opacity-90 mt-2">
           AI-Powered Study Assistant - Simplify Your Learning Process
         </p>
+        <div className="absolute top-4 right-4">
+            <ThemeToggle />
+        </div>
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-3 bg-white/20 backdrop-blur-sm h-auto p-1.5 rounded-lg">
-            <TabsTrigger value="notes" className="text-white data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg rounded-md">My Notes</TabsTrigger>
-            <TabsTrigger value="quiz" className="text-white data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg rounded-md">Quiz Generator</TabsTrigger>
-            <TabsTrigger value="features" className="text-white data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-lg rounded-md">Features</TabsTrigger>
+            <TabsTrigger value="notes" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">My Notes</TabsTrigger>
+            <TabsTrigger value="quiz" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">Quiz Generator</TabsTrigger>
+            <TabsTrigger value="features" className="text-white data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-lg rounded-md">Features</TabsTrigger>
         </TabsList>
         
         <div className="mt-6">
@@ -380,7 +384,7 @@ export default function StudyGeniusApp() {
                         ))}
                     </CardContent>
                 </Card>
-                <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300 flex items-center justify-center bg-white/90 backdrop-blur-sm">
+                <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300 flex items-center justify-center bg-white/90 backdrop-blur-sm dark:bg-zinc-900/90">
                     <CardContent className="p-6">
                         <p className="text-2xl italic text-center text-foreground">
                         "The beautiful thing about learning is that no one can take it away from you."
