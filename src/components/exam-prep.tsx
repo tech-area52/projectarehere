@@ -539,13 +539,13 @@ export default function ExamPrepApp() {
                                     <span>{new Date(note.createdAt).toLocaleDateString()}</span>
                                 </div>
                             </div>
-                            <div className="flex gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
-                                <Button onClick={() => handleGenerateQuizFromNote(note)} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
-                                <Button onClick={() => handleSimplifyNote(note)} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
+                            <div className="flex gap-2 pt-2">
+                                <Button onClick={(e) => { e.stopPropagation(); handleGenerateQuizFromNote(note);}} variant="outline" size="sm" className="flex-1">Generate Quiz</Button>
+                                <Button onClick={(e) => { e.stopPropagation(); handleSimplifyNote(note);}} variant="outline" size="icon" disabled={simplifyingNoteId === note.id}>
                                   {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
                                 </Button>
-                                <Button onClick={() => handleShareNote(note)} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
-                                <Button onClick={() => handleDeleteNote(note.id)} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                                <Button onClick={(e) => { e.stopPropagation(); handleShareNote(note);}} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
+                                <Button onClick={(e) => { e.stopPropagation(); handleDeleteNote(note.id);}} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
                             </div>
                         </div>
                     )) : (
