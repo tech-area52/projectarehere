@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2 } from "lucide-react";
+import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, Upload, Folder, Bot, Timer, LineChart, Trophy, LoaderCircle, Share2, Plus } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 
@@ -50,6 +50,8 @@ export default function StudyGeniusApp() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isLoadingNotes, setIsLoadingNotes] = useState(true);
+  const [subjects, setSubjects] = useState<string[]>(["Mathematics", "Science", "History", "English", "Programming", "Other"]);
+  const [newSubject, setNewSubject] = useState("");
 
   const fetchNotes = async () => {
     setIsLoadingNotes(true);
@@ -236,6 +238,21 @@ export default function StudyGeniusApp() {
     }
   };
 
+  const handleAddSubject = () => {
+    if (newSubject.trim() && !subjects.find(s => s.toLowerCase() === newSubject.trim().toLowerCase())) {
+        const updatedSubjects = [...subjects, newSubject.trim()];
+        setSubjects(updatedSubjects);
+        setNewNoteSubject(newSubject.trim());
+        setNewSubject("");
+        toast({ title: "Subject Added", description: `"${newSubject.trim()}" has been added to the list.` });
+    } else if (newSubject.trim() === "") {
+        toast({ variant: "destructive", title: "Error", description: "Subject name cannot be empty." });
+    } else {
+        toast({ variant: "destructive", title: "Error", description: "This subject already exists." });
+    }
+  };
+
+
   return (
     <>
       <header className="text-center py-5 text-white mb-6 relative">
@@ -285,14 +302,20 @@ export default function StudyGeniusApp() {
                         <SelectValue placeholder="Select a subject" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Mathematics">Mathematics</SelectItem>
-                        <SelectItem value="Science">Science</SelectItem>
-                        <SelectItem value="History">History</SelectItem>
-                        <SelectItem value="English">English</SelectItem>
-                        <SelectItem value="Programming">Programming</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
+                        {subjects.map(subject => (
+                          <SelectItem key={subject} value={subject}>{subject}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                  </div>
+                   <div className="space-y-2">
+                      <Label htmlFor="new-subject">Add New Subject</Label>
+                      <div className="flex gap-2">
+                          <Input id="new-subject" placeholder="e.g. Biology" value={newSubject} onChange={e => setNewSubject(e.target.value)} />
+                          <Button onClick={handleAddSubject} variant="outline" size="icon">
+                              <Plus className="h-4 w-4" />
+                          </Button>
+                      </div>
                   </div>
                   <div>
                     <Label htmlFor="note-content">Content</Label>
@@ -412,5 +435,3 @@ export default function StudyGeniusApp() {
     </>
   );
 }
-
-    
