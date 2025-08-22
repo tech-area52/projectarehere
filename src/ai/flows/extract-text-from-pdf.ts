@@ -11,6 +11,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
+pdfjs.GlobalWorkerOptions.workerSrc = '/_next/static/chunks/pdf.worker.mjs';
+
 const ExtractTextFromPdfInputSchema = z.object({
   pdfData: z.instanceof(Uint8Array).describe("The PDF file data as a Uint8Array."),
 });

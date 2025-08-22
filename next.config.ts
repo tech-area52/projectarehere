@@ -24,21 +24,26 @@ const nextConfig: NextConfig = {
     config.resolve.alias.canvas = false;
     
     // This is required to make `pdfjs-dist` work correctly with Next.js
-    if (!isServer) {
-        config.plugins.push(
-            new CopyWebpackPlugin({
-                patterns: [
-                    {
-                        from: path.join(
-                            path.dirname(require.resolve('pdfjs-dist/package.json')),
-                            'cmaps'
-                        ),
-                        to: 'cmaps/',
-                    },
-                ],
-            })
-        );
-    }
+    config.plugins.push(
+        new CopyWebpackPlugin({
+            patterns: [
+                {
+                    from: path.join(
+                        path.dirname(require.resolve('pdfjs-dist/package.json')),
+                        'cmaps'
+                    ),
+                    to: 'cmaps/',
+                },
+                {
+                    from: path.join(
+                        path.dirname(require.resolve('pdfjs-dist/package.json')),
+                        'build/pdf.worker.mjs'
+                    ),
+                    to: 'static/chunks/',
+                }
+            ],
+        })
+    );
     
     return config;
   },
