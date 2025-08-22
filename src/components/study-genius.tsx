@@ -147,16 +147,33 @@ export default function StudyGeniusApp() {
     }
   };
   
-  const handleShareNote = (note: Note) => {
-    const shareText = `Title: ${note.title}\n\nContent:\n${note.content}`;
-    navigator.clipboard.writeText(shareText)
-      .then(() => {
-        toast({ title: "Copied to Clipboard", description: "Note content has been copied." });
-      })
-      .catch(err => {
-        console.error("Failed to copy note:", err);
-        toast({ variant: "destructive", title: "Error", description: "Could not copy note." });
-      });
+  const handleShareNote = async (note: Note) => {
+    const shareText = `Title: ${note.title}\n\nSubject: ${note.subject}\n\nContent:\n${note.content}`;
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: note.title,
+          text: `Check out this note from StudyGenius:\n\n${note.content}`,
+          url: window.location.href,
+        });
+        toast({ title: "Shared successfully!", description: "Your note has been shared." });
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') {
+          console.error("Failed to share note:", error);
+          toast({ variant: "destructive", title: "Error", description: "Could not share note." });
+        }
+      }
+    } else {
+      navigator.clipboard.writeText(shareText)
+        .then(() => {
+          toast({ title: "Copied to Clipboard", description: "Note content has been copied." });
+        })
+        .catch(err => {
+          console.error("Failed to copy note:", err);
+          toast({ variant: "destructive", title: "Error", description: "Could not copy note." });
+        });
+    }
   };
 
   const handleSelectOption = (option: string) => {
