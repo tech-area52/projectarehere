@@ -165,7 +165,7 @@ export default function StudyGeniusApp() {
 
   const handlePreviousQuestion = () => {
     if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(prev => prev - 1);
+      setCurrentQuestionIndex(prev => prev + 1);
     }
   };
   
@@ -187,6 +187,15 @@ export default function StudyGeniusApp() {
         description: "Please upload a PDF file.",
       });
       return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) { // 10 MB in bytes
+        toast({
+            variant: "destructive",
+            title: "File Too Large",
+            description: "Please upload a PDF file smaller than 10 MB.",
+        });
+        return;
     }
     
     setIsUploadingPdf(true);
