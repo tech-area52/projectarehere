@@ -31,7 +31,7 @@ export default function SimplifyNotePage() {
   useEffect(() => {
     if (typeof window !== 'undefined' && id) {
       try {
-        const storedNotes = localStorage.getItem('studyGeniusNotes');
+        const storedNotes = localStorage.getItem('examPrepNotes');
         if (storedNotes) {
           const notes: Note[] = JSON.parse(storedNotes);
           const currentNote = notes.find(n => n.id.toString() === id);
@@ -68,7 +68,7 @@ export default function SimplifyNotePage() {
     if (!note || !simplifiedContent) return;
     
     try {
-        const storedNotes = localStorage.getItem('studyGeniusNotes');
+        const storedNotes = localStorage.getItem('examPrepNotes');
         const notes: Note[] = storedNotes ? JSON.parse(storedNotes) : [];
         
         const newSimplifiedNote: Note = {
@@ -80,7 +80,7 @@ export default function SimplifyNotePage() {
         };
 
         const updatedNotes = [newSimplifiedNote, ...notes];
-        localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
+        localStorage.setItem('examPrepNotes', JSON.stringify(updatedNotes));
         toast({ title: "Simplified Note Saved", description: "A new simplified note has been added to your collection." });
         router.push('/');
     } catch (error) {
@@ -99,7 +99,7 @@ export default function SimplifyNotePage() {
                 </Button>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold flex items-center justify-center gap-3 text-shadow-lg">
-            <BrainCircuit size={48} /> StudyGenius
+            <BrainCircuit size={48} /> ExamPrep
             </h1>
             <div className="absolute top-4 right-4">
                 <ThemeToggle />

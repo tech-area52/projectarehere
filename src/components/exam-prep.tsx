@@ -67,7 +67,7 @@ const motivationalQuotes = [
 const TIME_PER_QUESTION = 30; // 30 seconds per question
 
 
-export default function StudyGeniusApp() {
+export default function ExamPrepApp() {
   const [activeTab, setActiveTab] = useState("notes");
   const [notes, setNotes] = useState<Note[]>([]);
   const [newNoteTitle, setNewNoteTitle] = useState("");
@@ -132,18 +132,18 @@ export default function StudyGeniusApp() {
   const fetchNotes = () => {
     setIsLoadingNotes(true);
     try {
-        const storedNotes = localStorage.getItem('studyGeniusNotes');
+        const storedNotes = localStorage.getItem('examPrepNotes');
         if (storedNotes) {
             setNotes(JSON.parse(storedNotes));
         } else {
             setNotes(defaultNotes);
-            localStorage.setItem('studyGeniusNotes', JSON.stringify(defaultNotes));
+            localStorage.setItem('examPrepNotes', JSON.stringify(defaultNotes));
         }
-        const storedSubjects = localStorage.getItem('studyGeniusSubjects');
+        const storedSubjects = localStorage.getItem('examPrepSubjects');
         if (storedSubjects) {
             setSubjects(JSON.parse(storedSubjects));
         } else {
-            localStorage.setItem('studyGeniusSubjects', JSON.stringify(subjects));
+            localStorage.setItem('examPrepSubjects', JSON.stringify(subjects));
         }
     } catch (error) {
       console.error("Failed to fetch notes from localStorage:", error);
@@ -177,7 +177,7 @@ export default function StudyGeniusApp() {
     try {
         const updatedNotes = [newNote, ...notes];
         setNotes(updatedNotes);
-        localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
+        localStorage.setItem('examPrepNotes', JSON.stringify(updatedNotes));
         
         setNewNoteTitle("");
         setNewNoteContent("");
@@ -194,7 +194,7 @@ export default function StudyGeniusApp() {
         try {
             const updatedNotes = notes.filter(note => note.id !== id);
             setNotes(updatedNotes);
-            localStorage.setItem('studyGeniusNotes', JSON.stringify(updatedNotes));
+            localStorage.setItem('examPrepNotes', JSON.stringify(updatedNotes));
             toast({ title: "Success", description: "Note deleted." });
         } catch (error) {
             console.error("Failed to delete note:", error);
@@ -236,7 +236,7 @@ export default function StudyGeniusApp() {
       try {
         await navigator.share({
           title: note.title,
-          text: `Check out this note from StudyGenius:\n\n${note.content}`,
+          text: `Check out this note from ExamPrep:\n\n${note.content}`,
           url: window.location.href,
         });
         toast({ title: "Shared successfully!", description: "Your note has been shared." });
@@ -353,7 +353,7 @@ export default function StudyGeniusApp() {
     if (newSubject.trim() && !subjects.find(s => s.toLowerCase() === newSubject.trim().toLowerCase())) {
         const updatedSubjects = [...subjects, newSubject.trim()];
         setSubjects(updatedSubjects);
-        localStorage.setItem('studyGeniusSubjects', JSON.stringify(updatedSubjects));
+        localStorage.setItem('examPrepSubjects', JSON.stringify(updatedSubjects));
         setNewNoteSubject(newSubject.trim());
         setNewSubject("");
         toast({ title: "Subject Added", description: `"${newSubject.trim()}" has been added to the list.` });
@@ -406,7 +406,7 @@ export default function StudyGeniusApp() {
     <>
       <header className="text-center py-5 text-white mb-6 relative">
         <h1 className="text-4xl md:text-5xl font-bold flex items-center justify-center gap-3 text-shadow-lg">
-          <BrainCircuit size={48} /> StudyGenius
+          <BrainCircuit size={48} /> ExamPrep
         </h1>
         <p className="text-lg md:text-xl opacity-90 mt-2">
           AI-Powered Study Assistant - Simplify Your Learning Process
@@ -631,7 +631,7 @@ export default function StudyGeniusApp() {
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300">
                     <CardHeader>
-                        <CardTitle>StudyGenius Features</CardTitle>
+                        <CardTitle>ExamPrep Features</CardTitle>
                     </CardHeader>
                     <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-6 text-center">
                         {featureList.map(feature => (

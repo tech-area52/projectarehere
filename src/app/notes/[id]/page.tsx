@@ -27,7 +27,7 @@ export default function NoteViewPage() {
   useEffect(() => {
     if (typeof window !== 'undefined' && id) {
       try {
-        const storedNotes = localStorage.getItem('studyGeniusNotes');
+        const storedNotes = localStorage.getItem('examPrepNotes');
         if (storedNotes) {
           const notes: Note[] = JSON.parse(storedNotes);
           const currentNote = notes.find(n => n.id.toString() === id);
@@ -53,7 +53,7 @@ export default function NoteViewPage() {
                 </Button>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold flex items-center justify-center gap-3 text-shadow-lg">
-            <BrainCircuit size={48} /> StudyGenius
+            <BrainCircuit size={48} /> ExamPrep
             </h1>
             <div className="absolute top-4 right-4">
                 <ThemeToggle />

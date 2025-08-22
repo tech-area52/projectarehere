@@ -4,7 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'StudyGenius',
+  title: 'ExamPrep',
   description: 'AI-Powered Study Assistant - Simplify Your Learning Process',
 };
 

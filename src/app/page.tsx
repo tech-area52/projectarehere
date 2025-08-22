@@ -1,6 +1,6 @@
 "use client";
 
-import StudyGeniusApp from "@/components/study-genius";
+import ExamPrepApp from "@/components/exam-prep";
 import { pdfjs } from "react-pdf";
 import { useEffect } from "react";
 
@@ -9,13 +9,13 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/$
 
 export default function Home() {
   useEffect(() => {
-    console.log("Study Genius App Loaded ✅");
+    console.log("ExamPrep App Loaded ✅");
   }, []);
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-[#6a11cb] to-[#2575fc] dark:from-gray-900 dark:to-black p-4 sm:p-5 md:p-8">
       <div className="container mx-auto">
-        <StudyGeniusApp />
+        <ExamPrepApp />
       </div>
     </div>
   );
