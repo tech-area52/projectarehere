@@ -19,6 +19,7 @@ import { BrainCircuit, PlusCircle, FileText, Trash2, CircleHelp, ClipboardList, 
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from './theme-toggle';
 import { Progress } from "@/components/ui/progress";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 type Note = {
   id: number;
@@ -194,16 +195,14 @@ export default function ExamPrepApp() {
   };
 
   const handleDeleteNote = (id: number) => {
-    if (confirm('Are you sure you want to delete this note?')) {
-        try {
-            const updatedNotes = notes.filter(note => note.id !== id);
-            setNotes(updatedNotes);
-            localStorage.setItem('examPrepNotes', JSON.stringify(updatedNotes));
-            toast({ title: "Success", description: "Note deleted." });
-        } catch (error) {
-            console.error("Failed to delete note:", error);
-            toast({ variant: "destructive", title: "Error", description: "Failed to delete note." });
-        }
+    try {
+        const updatedNotes = notes.filter(note => note.id !== id);
+        setNotes(updatedNotes);
+        localStorage.setItem('examPrepNotes', JSON.stringify(updatedNotes));
+        toast({ title: "Success", description: "Note deleted." });
+    } catch (error) {
+        console.error("Failed to delete note:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to delete note." });
     }
   };
 
@@ -525,18 +524,20 @@ export default function ExamPrepApp() {
                         <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
                       </div>
                     ) : filteredNotes.length > 0 ? filteredNotes.map(note => (
-                        <div key={note.id} onClick={() => router.push(`/notes/${note.id}`)} className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3 cursor-pointer hover:bg-muted/80 transition-colors">
-                            <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
-                            <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
-                                <div className="flex items-center gap-1.5">
-                                    <User className="h-4 w-4" />
-                                    <span>{note.faculty}</span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                    <Calendar className="h-4 w-4" />
-                                    <span>{new Date(note.createdAt).toLocaleDateString()}</span>
+                        <div key={note.id} className="bg-muted/50 p-4 rounded-lg border-l-4 border-primary space-y-3 hover:bg-muted/80 transition-colors">
+                            <div onClick={() => router.push(`/notes/${note.id}`)} className="cursor-pointer">
+                                <h3 className="font-semibold text-lg text-primary">{note.title}</h3>
+                                <p className="text-muted-foreground text-sm line-clamp-2">{note.content}</p>
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground mt-3">
+                                    <Badge className="border-transparent bg-primary/10 text-primary hover:bg-primary/20">{note.subject}</Badge>
+                                    <div className="flex items-center gap-1.5">
+                                        <User className="h-4 w-4" />
+                                        <span>{note.faculty}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <Calendar className="h-4 w-4" />
+                                        <span>{new Date(note.createdAt).toLocaleDateString()}</span>
+                                    </div>
                                 </div>
                             </div>
                             <div className="flex gap-2 pt-2">
@@ -545,7 +546,23 @@ export default function ExamPrepApp() {
                                   {simplifyingNoteId === note.id ? <LoaderCircle className="animate-spin" /> : <Sparkles className="h-4 w-4" />}
                                 </Button>
                                 <Button onClick={(e) => { e.stopPropagation(); handleShareNote(note);}} variant="outline" size="icon"><Share2 className="h-4 w-4" /></Button>
-                                <Button onClick={(e) => { e.stopPropagation(); handleDeleteNote(note.id);}} variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="icon" onClick={(e) => e.stopPropagation()}><Trash2 className="h-4 w-4" /></Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete your note.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteNote(note.id)}>Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                             </div>
                         </div>
                     )) : (
@@ -704,3 +721,5 @@ export default function ExamPrepApp() {
     </>
   );
 }
+
+    
