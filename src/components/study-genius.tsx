@@ -165,7 +165,7 @@ export default function StudyGeniusApp() {
 
   const handlePreviousQuestion = () => {
     if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(prev => prev + 1);
+      setCurrentQuestionIndex(prev => prev - 1);
     }
   };
   
@@ -344,7 +344,7 @@ export default function StudyGeniusApp() {
                     <div className="text-xl font-semibold mb-6 text-center">{quizQuestions[currentQuestionIndex].question}</div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         {quizQuestions[currentQuestionIndex].options.map(option => (
-                            <Button key={option} variant={userAnswers[currentQuestionIndex] === option ? "default" : "outline"} className="h-auto py-3 text-base justify-center" onClick={() => handleSelectOption(option)}>{option}</Button>
+                            <Button key={option} variant={userAnswers[currentQuestionIndex] === option ? "default" : "outline"} className="h-auto py-3 text-base justify-start text-left whitespace-normal" onClick={() => handleSelectOption(option)}>{option}</Button>
                         ))}
                     </div>
                     <div className="flex justify-between items-center">
