@@ -382,7 +382,7 @@ export default function StudyGeniusApp() {
                 </Card>
                 <Card className="shadow-xl hover:shadow-2xl transition-shadow duration-300 flex items-center justify-center bg-white/90 backdrop-blur-sm">
                     <CardContent className="p-6">
-                        <p className="text-2xl italic text-center text-secondary-foreground">
+                        <p className="text-2xl italic text-center text-foreground">
                         "The beautiful thing about learning is that no one can take it away from you."
                         </p>
                         <p className="text-right mt-4 font-semibold text-primary">- B.B. King</p>
