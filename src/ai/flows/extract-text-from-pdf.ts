@@ -12,12 +12,18 @@ import {z} from 'genkit';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 if (typeof window === 'undefined') {
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    pdfjs.GlobalWorkerOptions.workerSrc = await fs.readFile(
-        path.resolve(process.cwd(), '.next/static/chunks/pdf.worker.mjs')
-    )
+    // Dynamically import 'node:fs/promises' and 'node:path' only on the server
+    (async () => {
+        const fs = await import('node:fs/promises');
+        const path = await import('node:path');
+        // Set workerSrc for server-side rendering
+        pdfjs.GlobalWorkerOptions.workerSrc = path.resolve(
+            process.cwd(),
+            '.next/static/chunks/pdf.worker.mjs'
+        );
+    })();
 } else {
+    // Set workerSrc for client-side rendering
     pdfjs.GlobalWorkerOptions.workerSrc = `/_next/static/chunks/pdf.worker.mjs`;
 }
 
