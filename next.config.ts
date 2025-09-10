@@ -32,7 +32,7 @@ const nextConfig: NextConfig = {
                         path.dirname(require.resolve('pdfjs-dist/package.json')),
                         'cmaps'
                     ),
-                    to: path.join(config.output.path, 'cmaps'),
+                    to: path.join(config.output.path, isServer ? 'static/chunks/cmaps' : 'cmaps'),
                 },
                 {
                     from: path.join(
