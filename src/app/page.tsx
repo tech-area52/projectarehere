@@ -1,11 +1,7 @@
 "use client";
 
 import ExamPrepApp from "@/components/exam-prep";
-import { pdfjs } from "react-pdf";
 import { useEffect } from "react";
-
-// Configure PDF.js worker from CDN
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 
 export default function Home() {
   useEffect(() => {
